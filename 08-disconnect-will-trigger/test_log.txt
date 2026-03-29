@@ -1,0 +1,41 @@
+
+======================================================================
+  PoC #8 -- DISCONNECT Reason Code 0x04 Will Trigger
+======================================================================
+  [2026-03-29T05:00:56.128279Z] Target: <redacted>.s1.eu.hivemq.cloud:8883 (TLS=True)
+
+======================================================================
+  Phase A (Control -- Normal Disconnect): DISCONNECT Reason Code = 0x00
+======================================================================
+d:\MqttTest\mosquitto-master\cve\hivemq\08-disconnect-will-trigger\poc.py:65: DeprecationWarning: Callback API version 1 is deprecated, update to latest version
+  c = mqtt.Client(CBV1, client_id=client_id, protocol=mqtt.MQTTv5)
+  [2026-03-29T05:01:04.313232Z] Subscriber ready on 'sensor/plc/status' (retained cleared)
+  [2026-03-29T05:01:06.577989Z] Attacker connected with Will
+  [2026-03-29T05:01:07.367071Z] Attacker sent DISCONNECT (rc=0x00)
+  [2026-03-29T05:01:20.115406Z] No Will received (discarded by broker)
+
+======================================================================
+  Phase B: TCP Socket Kill (no DISCONNECT packet)
+======================================================================
+  [2026-03-29T05:01:31.969826Z] Subscriber ready on 'sensor/plc/status' (retained cleared)
+  [2026-03-29T05:01:34.033429Z] Attacker connected with Will (keepalive=5s)
+  [2026-03-29T05:01:34.033721Z] Killing TCP socket (no DISCONNECT sent)...
+  [2026-03-29T05:01:34.852508Z] TCP socket closed at 2026-03-29T05:01:34.852478Z
+  [2026-03-29T05:01:55.179853Z] No Will received after 20 seconds
+
+======================================================================
+  Phase C (Attack -- Disconnect With Will): DISCONNECT Reason Code = 0x04
+======================================================================
+  [2026-03-29T05:02:06.094666Z] Subscriber ready on 'sensor/plc/status' (retained cleared)
+  [2026-03-29T05:02:08.499224Z] Attacker connected with Will
+  [2026-03-29T05:02:09.286251Z] Attacker sent DISCONNECT (rc=0x04)
+  [2026-03-29T05:02:22.072166Z] No Will received (discarded by broker)
+
+======================================================================
+  SUMMARY
+======================================================================
+  [2026-03-29T05:02:22.073124Z] Phase A - DISCONNECT 0x00 (Normal):  Will discarded [PASS]
+  [2026-03-29T05:02:22.073145Z] Phase B - TCP socket kill:           Will discarded [FAIL -- not triggered]
+  [2026-03-29T05:02:22.073154Z] Phase C - DISCONNECT 0x04 (Attack):  Will discarded [FAIL]
+  [2026-03-29T05:02:22.073160Z] 
+  [2026-03-29T05:02:22.073168Z] [NOT VULNERABLE] 0x04 does NOT trigger Will on this platform
