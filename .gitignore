@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 *.pyo
 .env
+test_log.txt
+acl_test_log.txt
+*.log
